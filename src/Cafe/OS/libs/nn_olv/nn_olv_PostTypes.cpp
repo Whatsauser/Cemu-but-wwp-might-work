@@ -358,14 +358,14 @@ namespace nn
 			memset(downloadedTopicData, 0, sizeof(DownloadedTopicData));
 			downloadedTopicData->communityId = param->communityId;
 			*postCountOut = 0;
-
+			if (!g_IsOnlineMode) return OLV_RESULT_OFFLINE_MODE_REQUEST;
 			char urlBuffer[2048];
 			if (NN_RESULT_IS_FAILURE(DownloadPostDataListParam::GetRawDataUrl(param, urlBuffer, sizeof(urlBuffer))))
 				return OLV_RESULT_INVALID_PARAMETER;
 
-			/*
+	
 			CurlRequestHelper req;
-			req.initate(urlBuffer, CurlRequestHelper::SERVER_SSL_CONTEXT::OLIVE);
+			req.initate(ActiveSettings::GetNetworkService(), urlBuffer, CurlRequestHelper::SERVER_SSL_CONTEXT::OLIVE);
 			InitializeOliveRequest(req);
 			bool reqResult = req.submitRequest();
 			if (!reqResult)
@@ -373,8 +373,6 @@ namespace nn
 				long httpCode = 0;
 				curl_easy_getinfo(req.getCURL(), CURLINFO_RESPONSE_CODE, &httpCode);
 				cemuLog_log(LogType::Force, "Failed request: {} ({})", urlBuffer, httpCode);
-				if (!(httpCode >= 400))
-					return OLV_RESULT_FAILED_REQUEST;
 			}
 			pugi::xml_document doc;
 			if (!doc.load_buffer(req.getReceivedData().data(), req.getReceivedData().size()))
@@ -382,8 +380,9 @@ namespace nn
 				cemuLog_log(LogType::Force, fmt::format("Invalid XML in community download response"));
 				return OLV_RESULT_INVALID_XML;
 			}
-			*/
-
+			sint32 responseError = CheckOliveResponse(doc);
+			if (responseError < 0)
+				return responseError;
 			*postCountOut = 0;
 
 			return OLV_RESULT_SUCCESS;
