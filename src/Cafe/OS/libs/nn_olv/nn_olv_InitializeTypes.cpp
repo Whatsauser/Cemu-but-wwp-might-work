@@ -246,7 +246,7 @@ namespace nn
 				g_IsOfflineDBMode = true;
 				return OLV_RESULT_SUCCESS;
 			}
-			if ((pParam->m_Flags & InitializeParam::FLAG_OFFLINE_MODE) == 0)
+			if ((pParam->m_Flags & InitializeParam::FLAG_OFFLINE_MODE) == 1)
 			{
 				g_IsOnlineMode = true;
 
@@ -310,4 +310,4 @@ namespace nn
 			return g_IsInitialized;
 		}
 	}
-}
+}
